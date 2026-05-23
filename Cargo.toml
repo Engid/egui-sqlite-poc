@@ -1,0 +1,28 @@
+[package]
+name = "todo-egui-sqlite"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+eframe = "0.33"
+# `ffi-sqlite-wasm-rs` is a default feature of rusqlite ≥0.39 — on wasm32-unknown-unknown
+# it transparently swaps libsqlite3-sys for sqlite-wasm-rs.  The `bundled` feature only
+# affects libsqlite3-sys (native builds) and is ignored on wasm32.
+rusqlite = { version = "0.39", features = ["bundled"] }
+
+# ── wasm-only deps ──────────────────────────────────────────────────────
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# Direct dep so we can call the OPFS SAH-pool VFS installer at startup.
+# Recent 0.5.x releases do not expose a `precompiled` cargo feature.
+sqlite-wasm-rs = "0.5"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "Window",
+    "Document",
+    "HtmlCanvasElement",
+    "console",
+] }
+
+[profile.release]
+opt-level = "s"   # smaller wasm binary
+lto = true
